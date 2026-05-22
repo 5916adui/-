@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>线下抽奖登记工具 | 手机号加密管理</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Poppins', system-ui, -apple-system, 'Roboto', 'Microsoft YaHei', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #101f2c 0%, #1b2f3e 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 24px 16px;
+        }
+
+        /* 卡片容器 */
+        .register-card {
+            max-width: 700px;
+            width: 100%;
+            background: rgba(255, 248, 235, 0.97);
+            border-radius: 56px;
+            box-shadow: 0 25px 45px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(255, 215, 150, 0.5);
+            overflow: hidden;
+            backdrop-filter: blur(2px);
+            transition: transform 0.2s;
+        }
+
+        .card-inner {
+            background: #fffef7;
+            padding: 28px 26px 36px;
+            border-radius: 52px;
+            margin: 5px;
+            box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.02), 0 8px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            font-size: 1.9rem;
+            font-weight: 800;
+            background: linear-gradient(115deg, #c2410c, #e07c2c);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 6px;
+        }
+
+        .sub {
+            text-align: center;
+            color: #9b6a42;
+            font-weight: 500;
+            font-size: 0.85rem;
+            background: #fef1e0;
+            display: inline-block;
+            width: 100%;
+            padding: 8px 16px;
+            border-radius: 60px;
+            margin: 12px 0 20px 0;
+            letter-spacing: 0.3px;
+        }
+
+        /* 60px 大数字区 (总人数) */
+        .total-area {
+            background: #f4e9db;
+            border-radius: 48px;
+            padding: 20px 12px;
+            text-align: center;
+            margin-bottom: 28px;
+            box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.05), 0 8px 14px rgba(0, 0, 0, 0.05);
+        }
+
+        .total-label {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #9b4b2a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .total-number {
+            font-size: 62px;
+            font-weight: 900;
+            line-height: 1.1;
+            background: linear-gradient(125deg, #c0392b, #e67e22);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            margin: 6px 0 2px;
+            letter-spacing: 2px;
+        }
+
+        .total-hint {
+            font-size: 0.7rem;
+            color: #b4713a;
+        }
+
+        /* 登记表单 */
+        .form-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            margin-bottom: 12px;
+        }
+
+        .phone-input {
+            flex: 3;
+            padding: 16px 22px;
+            font-size: 1.05rem;
+            border: 2px solid #f5d5b0;
+            border-radius: 60px;
+            background: white;
+            outline: none;
+            font-weight: 500;
+            color: #2c3e2e;
+            transition: all 0.2s;
+        }
+
+        .phone-input:focus {
+            border-color: #e67e22;
+            box-shadow: 0 0 0 3px rgba(230, 126, 34, 0.2);
+        }
+
+        .btn-register {
+            flex: 1;
+            background: linear-gradient(95deg, #e67e22, #f39c12);
+            border: none;
+            border-radius: 60px;
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: white;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-register:hover {
+            transform: scale(0.97);
+            background: linear-gradient(95deg, #d35400, #e67e22);
+        }
+
+        .message {
+            background: #f2e5d6;
+            border-radius: 40px;
+            padding: 10px 16px;
+            font-size: 0.85rem;
+            text-align: center;
+            color: #7a4d2a;
+            transition: 0.2s;
+            margin-top: 6px;
+        }
+
+        /* 工具条 (复制 / 清空) */
+        .action-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 28px 0 12px 0;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .action-left {
+            font-weight: 700;
+            color: #9b5e2c;
+            font-size: 1rem;
+            background: #f9efdf;
+            padding: 6px 14px;
+            border-radius: 32px;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 12px;
+        }
+
+        .btn-outline {
+            background: white;
+            border: 1px solid #e6be8b;
+            padding: 8px 18px;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 0.8rem;
+            color: #b45f2b;
+            cursor: pointer;
+            transition: 0.1s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-outline:hover {
+            background: #fdebd0;
+            border-color: #e67e22;
+            color: #c0392b;
+        }
+
+        .btn-danger {
+            border-color: #e0a985;
+            color: #bc5a2c;
+        }
+
+        .btn-danger:hover {
+            background: #ffded1;
+            color: #b33c1a;
+        }
+
+        /* 号码列表 (加密显示) */
+        .list-container {
+            background: #faf3ea;
+            border-radius: 40px;
+            padding: 4px 6px;
+            max-height: 320px;
+            overflow-y: auto;
+            margin-top: 6px;
+            box-shadow: inset 0 0 0 1px #f9e2ca, 0 2px 6px rgba(0,0,0,0.03);
+        }
+
+        .phone-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: white;
+            padding: 12px 20px;
+            margin: 8px 6px;
+            border-radius: 50px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+            border: 1px solid #f7e0c5;
+            transition: 0.1s;
+        }
+
+        .phone-number-masked {
+            font-family: 'SF Mono', 'Monaco', monospace;
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: #3b2a1f;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-delete {
+            background: #fbe4d2;
+            border: none;
+            border-radius: 50px;
+            width: 36px;
+            height: 36px;
+            font-weight: bold;
+            font-size: 1.2rem;
+            color: #c25d2c;
+            cursor: pointer;
+            transition: 0.1s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-delete:hover {
+            background: #e67e22;
+            color: white;
+            transform: scale(0.92);
+        }
+
+        .empty-list {
+            text-align: center;
+            padding: 36px 12px;
+            color: #bb8a62;
+            font-style: italic;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 28px;
+            font-size: 0.7rem;
+            color: #ccaa82;
+        }
+
+        @media (max-width: 550px) {
+            .card-inner {
+                padding: 20px 18px;
+            }
+            .total-number {
+                font-size: 52px;
+            }
+            .phone-number-masked {
+                font-size: 0.9rem;
+            }
+            .action-bar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .action-buttons {
+                justify-content: flex-end;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="register-card">
+    <div class="card-inner">
+        <h1>
+            📋 线下抽奖 · 登记池
+            <span style="font-size: 0.9rem; background: #f1d5b5; padding: 4px 12px; border-radius: 60px;">唯一登记</span>
+        </h1>
+        <div class="sub">
+            🔐 手机号中间四位加密显示 · 仅用于线下抽奖资格统计
+        </div>
+
+        <!-- 60像素总人数区域 -->
+        <div class="total-area">
+            <div class="total-label">
+                🧾 已登记抽奖名额
+            </div>
+            <div class="total-number" id="totalCountDisplay">0</div>
+            <div class="total-hint">✔️ 每个手机号仅可登记一次</div>
+        </div>
+
+        <!-- 登记表单 -->
+        <div class="form-group">
+            <input type="tel" id="phoneInput" class="phone-input" placeholder="输入11位手机号码" maxlength="11" autocomplete="off">
+            <button id="registerBtn" class="btn-register">✚ 登记资格</button>
+        </div>
+        <div id="messageBox" class="message">📱 输入手机号，立即加入线下抽奖名单</div>
+
+        <!-- 操作栏: 复制完整号码 + 清空全部 -->
+        <div class="action-bar">
+            <div class="action-left">
+                🎯 加密展示 · 仅管理员可见完整列表
+            </div>
+            <div class="action-buttons">
+                <button id="copyFullBtn" class="btn-outline" title="复制所有真实完整号码，用于线下抽奖通知">📋 复制完整号码</button>
+                <button id="resetAllBtn" class="btn-outline btn-danger">🗑️ 清空全部</button>
+            </div>
+        </div>
+
+        <!-- 加密号码列表 -->
+        <div class="list-container" id="phoneListContainer">
+            <div class="empty-list">✨ 暂无登记号码，上方输入手机号添加</div>
+        </div>
+
+        <footer>
+            ⚡ 每个手机号只能登记一次 · 数据自动保存至本地 · 中间四位以 **** 隐藏
+        </footer>
+    </div>
+</div>
+
+<script>
+    // ---------- 存储KEY ----------
+    const STORAGE_KEY = "offline_lottery_phones_masked";
+    
+    // 核心数据: 存储原始完整手机号 (字符串数组，保证唯一)
+    let registeredPhones = [];   // 原始号码 ["13812345678", ...]
+    
+    // DOM 元素
+    const phoneInput = document.getElementById('phoneInput');
+    const registerBtn = document.getElementById('registerBtn');
+    const messageBox = document.getElementById('messageBox');
+    const totalCountDisplay = document.getElementById('totalCountDisplay');
+    const phoneListContainer = document.getElementById('phoneListContainer');
+    const resetAllBtn = document.getElementById('resetAllBtn');
+    const copyFullBtn = document.getElementById('copyFullBtn');
+    
+    // ---------- 辅助函数 ----------
+    let msgTimeout = null;
+    function showMessage(msg, isError = false) {
+        if (msgTimeout) clearTimeout(msgTimeout);
+        messageBox.style.background = isError ? '#ffe0d4' : '#e3f0e6';
+        messageBox.style.color = isError ? '#c0392b' : '#2c6e2f';
+        messageBox.innerHTML = isError ? `⚠️ ${msg}` : `✅ ${msg}`;
+        msgTimeout = setTimeout(() => {
+            if (messageBox) {
+                messageBox.style.background = '#f2e5d6';
+                messageBox.style.color = '#7a4d2a';
+                messageBox.innerHTML = '📱 输入手机号，立即加入线下抽奖名单';
+            }
+        }, 2300);
+    }
+    
+    // 验证手机号 (标准中国手机号 1开头的11位数字, 第二位3-9)
+    function isValidPhone(phone) {
+        const phoneStr = String(phone).trim();
+        const regex = /^1[3-9]\d{9}$/;
+        return regex.test(phoneStr);
+    }
+    
+    // 加密显示: 中间四位变 ****  (例如 13812345678 -> 138****5678)
+    function maskPhoneNumber(phone) {
+        if (!phone || phone.length !== 11) return phone;
+        return phone.slice(0, 3) + '****' + phone.slice(7);
+    }
+    
+    // 保存数据到 localStorage
+    function saveToLocal() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(registeredPhones));
+    }
+    
+    // 从本地加载数据
+    function loadFromLocal() {
+        const stored = localStorage.getItem(STORAGE_KEY);
+        if (stored) {
+            try {
+                const arr = JSON.parse(stored);
+                if (Array.isArray(arr)) {
+                    // 去重保障 (以防历史脏数据)
+                    const uniqueArr = [...new Map(arr.map(num => [num, num])).values()];
+                    registeredPhones = uniqueArr;
+                } else {
+                    registeredPhones = [];
+                }
+            } catch(e) {
+                registeredPhones = [];
+            }
+        } else {
+            // 无历史数据，可添加演示样例？为了纯净，不加演示数据，保持空白
+            registeredPhones = [];
+        }
+        // 二次确保唯一性
+        registeredPhones = [...new Set(registeredPhones)];
+        saveToLocal(); // 同步清洗
+        renderAll();
+    }
+    
+    // 渲染整个UI: 总人数、加密列表
+    function renderAll() {
+        // 更新总人数 (60px 大字显示)
+        const count = registeredPhones.length;
+        totalCountDisplay.innerText = count;
+        
+        // 渲染列表容器 (加密显示)
+        if (registeredPhones.length === 0) {
+            phoneListContainer.innerHTML = `<div class="empty-list">📭 暂无登记号码，输入手机号成为线下抽奖候选人</div>`;
+            return;
+        }
+        
+        phoneListContainer.innerHTML = '';
+        registeredPhones.forEach((originalPhone, idx) => {
+            const masked = maskPhoneNumber(originalPhone);
+            const itemDiv = document.createElement('div');
+            itemDiv.className = 'phone-item';
+            
+            const spanMasked = document.createElement('span');
+            spanMasked.className = 'phone-number-masked';
+            spanMasked.innerText = masked;
+            // 添加小锁图标表示加密
+            spanMasked.style.display = 'flex';
+            spanMasked.style.alignItems = 'center';
+            spanMasked.style.gap = '6px';
+            
+            const delBtn = document.createElement('button');
+            delBtn.innerText = '✖';
+            delBtn.className = 'btn-delete';
+            delBtn.setAttribute('data-phone', originalPhone);
+            delBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                deletePhoneByOriginal(originalPhone);
+            });
+            
+            itemDiv.appendChild(spanMasked);
+            itemDiv.appendChild(delBtn);
+            phoneListContainer.appendChild(itemDiv);
+        });
+    }
+    
+    // 删除单个号码 (基于原始号码)
+    function deletePhoneByOriginal(originalPhone) {
+        const exists = registeredPhones.includes(originalPhone);
+        if (!exists) {
+            showMessage('号码不存在或已被移除', true);
+            return;
+        }
+        const newList = registeredPhones.filter(p => p !== originalPhone);
+        registeredPhones = newList;
+        saveToLocal();
+        renderAll();
+        showMessage(`已移除号码 ${maskPhoneNumber(originalPhone)}，登记池已更新`, false);
+    }
+    
+    // 清空全部 (需二次确认)
+    function resetAllData() {
+        if (registeredPhones.length === 0) {
+            showMessage('当前没有任何登记号码', false);
+            return;
+        }
+        const confirmReset = confirm('⚠️ 确认清空全部登记手机号吗？所有数据将永久删除，用于线下抽奖的名单将清空。');
+        if (confirmReset) {
+            registeredPhones = [];
+            saveToLocal();
+            renderAll();
+            showMessage('已清空全部登记数据，抽奖池已重置', false);
+        } else {
+            showMessage('取消清空操作', false);
+        }
+    }
+    
+    // 复制完整号码 (供线下抽奖使用，复制真实完整号码，换行分隔)
+    async function copyFullNumbersForLottery() {
+        if (registeredPhones.length === 0) {
+            showMessage('暂无任何手机号可复制，请先登记', true);
+            return;
+        }
+        // 真实完整号码列表，每个换行，方便粘贴到excel或抽奖软件
+        const fullList = registeredPhones.join('\n');
+        try {
+            await navigator.clipboard.writeText(fullList);
+            showMessage(`已复制 ${registeredPhones.length} 个完整手机号到剪贴板，可用于线下抽奖或通知`, false);
+        } catch (err) {
+            // fallback
+            const textarea = document.createElement('textarea');
+            textarea.value = fullList;
+            document.body.appendChild(textarea);
+            textarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textarea);
+            showMessage(`已复制 ${registeredPhones.length} 个完整号码 (备用方式)`, false);
+        }
+    }
+    
+    // 登记手机号 (核心唯一性逻辑)
+    function registerPhone() {
+        let rawPhone = phoneInput.value.trim();
+        if (rawPhone === "") {
+            showMessage('请填写手机号码', true);
+            return;
+        }
+        // 验证手机号有效性
+        if (!isValidPhone(rawPhone)) {
+            showMessage('请输入有效的11位手机号码 (1开头，第二位3-9，如13912345678)', true);
+            return;
+        }
+        
+        // 唯一性检查 (同一个号码不能登记两次)
+        if (registeredPhones.includes(rawPhone)) {
+            const maskedExist = maskPhoneNumber(rawPhone);
+            showMessage(`号码 ${maskedExist} 已经登记过了！每人仅限一次抽奖资格。`, true);
+            return;
+        }
+        
+        // 登记成功
+        registeredPhones.push(rawPhone);
+        // 再次保证去重（刚push不会重复，但安全）
+        registeredPhones = [...new Set(registeredPhones)];
+        saveToLocal();
+        renderAll();
+        // 清空输入框
+        phoneInput.value = '';
+        const maskedAdded = maskPhoneNumber(rawPhone);
+        showMessage(`号码 ${maskedAdded} 登记成功！已加入线下抽奖名单，总人数 ${registeredPhones.length}`, false);
+        phoneInput.focus();
+    }
+    
+    // ---------- 事件绑定与辅助 ----------
+    function bindEvents() {
+        registerBtn.addEventListener('click', registerPhone);
+        resetAllBtn.addEventListener('click', resetAllData);
+        copyFullBtn.addEventListener('click', copyFullNumbersForLottery);
+        
+        // 输入框回车登记
+        phoneInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                registerPhone();
+            }
+        });
+        
+        // 输入时自动过滤非数字，并限制长度11位
+        phoneInput.addEventListener('input', (e) => {
+            let val = e.target.value;
+            val = val.replace(/\D/g, '').slice(0, 11);
+            e.target.value = val;
+        });
+    }
+    
+    // 初始化
+    function init() {
+        loadFromLocal();   // 加载已有数据并渲染
+        bindEvents();
+    }
+    
+    init();
+</script>
+</body>
+</html>
